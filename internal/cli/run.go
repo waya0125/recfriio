@@ -14,10 +14,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/waya0125/recfriio/internal/b25"
-	"github.com/waya0125/recfriio/internal/bcas"
-	"github.com/waya0125/recfriio/internal/pcsc"
-	"github.com/waya0125/recfriio/internal/tscheck"
+	"github.com/waya0125/go-dtv/b25"
+	"github.com/waya0125/go-dtv/bcas"
+	"github.com/waya0125/go-dtv/pcsc"
+	"github.com/waya0125/go-dtv/tscheck"
 )
 
 // 受け始めの C/N がこれより低ければ読み直す（C++ 版の recfriio と同じ）。

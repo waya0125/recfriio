@@ -11,11 +11,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/waya0125/go-dtv/bcas"
+	"github.com/waya0125/go-dtv/usbfs"
 	"github.com/waya0125/recfriio/internal/asie5606"
-	"github.com/waya0125/recfriio/internal/bcas"
 	"github.com/waya0125/recfriio/internal/firmware"
 	"github.com/waya0125/recfriio/internal/mtvu3s"
-	"github.com/waya0125/recfriio/internal/usbfs"
 	"github.com/waya0125/recfriio/internal/ut100b"
 )
 

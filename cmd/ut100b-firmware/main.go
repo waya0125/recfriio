@@ -16,8 +16,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/waya0125/go-dtv/usbfs"
 	"github.com/waya0125/recfriio/internal/firmware"
-	"github.com/waya0125/recfriio/internal/usbfs"
 	"github.com/waya0125/recfriio/internal/ut100b"
 )
 

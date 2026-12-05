@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/waya0125/recfriio/internal/bcas"
+	"github.com/waya0125/go-dtv/bcas"
 	"github.com/waya0125/recfriio/internal/em28178"
 )
 

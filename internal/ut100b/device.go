@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"syscall"
 
+	"github.com/waya0125/go-dtv/usbfs"
 	"github.com/waya0125/recfriio/internal/asv5211"
-	"github.com/waya0125/recfriio/internal/usbfs"
 )
 
 // USB の ID

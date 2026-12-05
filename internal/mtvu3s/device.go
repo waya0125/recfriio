@@ -18,12 +18,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/waya0125/go-dtv/usbfs"
 	"github.com/waya0125/recfriio/internal/em28178"
 	"github.com/waya0125/recfriio/internal/fc0013"
 	"github.com/waya0125/recfriio/internal/i2c"
 	"github.com/waya0125/recfriio/internal/qm1d1c0042"
 	"github.com/waya0125/recfriio/internal/tc90522"
-	"github.com/waya0125/recfriio/internal/usbfs"
 )
 
 // ID は MonsterTV U3S の USB の ID。

@@ -17,7 +17,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/waya0125/recfriio/internal/b25"
+	"github.com/waya0125/go-dtv/b25"
 )
 
 type card struct {

@@ -8,7 +8,7 @@ package em28178
 import (
 	"fmt"
 
-	"github.com/waya0125/recfriio/internal/usbfs"
+	"github.com/waya0125/go-dtv/usbfs"
 )
 
 // ベンダーの要求の番号

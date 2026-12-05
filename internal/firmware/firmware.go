@@ -17,7 +17,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/waya0125/recfriio/internal/usbfs"
+	"github.com/waya0125/go-dtv/usbfs"
 )
 
 // Size はファームの大きさ。
