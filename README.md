@@ -9,6 +9,7 @@ cgo・libusb・libpcsclite を使わず、Linux の usbfs と pcscd に直接話
 | 機器 | USB ID | 受けられるもの | B25 のカード | 詳しい説明 |
 |---|---|---|---|---|
 | Quixun QRS-UT100B | `3275:7020`（ファーム無しは `1738:5211`） | 地デジ・CATV | 内蔵のスロット | [docs/QRS-UT100B.md](docs/QRS-UT100B.md) |
+| SKNET MonsterTV HDP (V1) | `3275:7010`（ファーム無しは `1738:5211`） | 地デジ・CATV | 内蔵のスロット | [docs/SK-MTVHDP.md](docs/SK-MTVHDP.md) |
 | SKNET MonsterTV U3S | `3275:9015` | 地デジ・BS・CS | 内蔵のスロット（地デジ・BS で確認済み。外付けのカードリーダーも使える） | [docs/SK-MTVU3S.md](docs/SK-MTVU3S.md) |
 
 C/C++ 版（Friio・HDUS・HDP などの古い機種を含む）は、タグ [`cpp-final`](../../tree/cpp-final) に残しています。
@@ -59,6 +60,7 @@ udev で、使う機器の USB ID に書き込み権限を与えます。
 ```text
 # /etc/udev/rules.d/60-recfriio.rules
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1738", ATTR{idProduct}=="5211", MODE="0660", GROUP="plugdev"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3275", ATTR{idProduct}=="7010", MODE="0660", GROUP="plugdev"
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3275", ATTR{idProduct}=="7020", MODE="0660", GROUP="plugdev"
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3275", ATTR{idProduct}=="9015", MODE="0660", GROUP="plugdev"
 ```
@@ -91,7 +93,7 @@ bin/recfriio --b25 27 - -                  # 標準出力に流し続ける（Mi
 
 次の順で決めます。
 
-1. `--hdp`・`--u3s`（`--mtvu3s` とも書ける）
+1. `--hdp`・`--mtvhdp`・`--u3s`（`--mtvu3s` とも書ける）
 2. `--device` で渡した機器の USB ID
 3. チャンネル（BS・CS は U3S だけ、CATV は UT100B だけ）
 

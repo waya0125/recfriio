@@ -22,14 +22,17 @@ type Kind int
 
 const (
 	Any    Kind = iota // 決めない（引数・機器・チャンネルで選ぶ）
-	UT100B             // Quixun QRS-UT100B
-	U3S                // SKNET MonsterTV U3S
+	UT100B             // Quixun QRS-UT100B (3275:7020)
+	HDP                // SKNET MonsterTV HDP V1 (3275:7010)
+	U3S                // SKNET MonsterTV U3S (3275:9015)
 )
 
 func (k Kind) String() string {
 	switch k {
 	case UT100B:
 		return "QRS-UT100B"
+	case HDP:
+		return "MonsterTV HDP"
 	case U3S:
 		return "MonsterTV U3S"
 	}
@@ -95,7 +98,7 @@ func parseChannel(s string) (channel, error) {
 // accepts は、その機種でこのチャンネルを受けられるか。
 func (c channel) accepts(k Kind) bool {
 	switch k {
-	case UT100B:
+	case UT100B, HDP:
 		return c.ut100bOK
 	case U3S:
 		return c.u3sOK
@@ -150,10 +153,11 @@ func parseArgs(name string, forced Kind, args []string, stderr io.Writer) (*opti
 		fmt.Fprint(stderr, usage(name, forced))
 		fs.PrintDefaults()
 	}
-	var hdp, u3s, mtvu3sFlag, hdus bool
+	var hdp, mtvhdpFlag, u3s, mtvu3sFlag, hdus bool
 	var tsidStr string
 	if forced == Any {
 		fs.BoolVar(&hdp, "hdp", false, "QRS-UT100B を使う（C++ 版の recfriio と同じ書き方）")
+		fs.BoolVar(&mtvhdpFlag, "mtvhdp", false, "MonsterTV HDP V1（3275:7010）を使う")
 		fs.BoolVar(&u3s, "u3s", false, "MonsterTV U3S を使う（C++ 版の recfriio と同じ書き方）")
 		fs.BoolVar(&mtvu3sFlag, "mtvu3s", false, "--u3s と同じ")
 		fs.BoolVar(&hdus, "hdus", false, "（Go 版では使えない。C++ 版はタグ cpp-final）")
@@ -182,11 +186,24 @@ func parseArgs(name string, forced Kind, args []string, stderr io.Writer) (*opti
 		return nil, errors.New("--hdus（MonsterTV HDUS）は Go 版では使えない（C++ 版はタグ cpp-final にある）")
 	}
 	u3s = u3s || mtvu3sFlag
+	nKind := 0
+	if hdp {
+		nKind++
+	}
+	if mtvhdpFlag {
+		nKind++
+	}
+	if u3s {
+		nKind++
+	}
+	if nKind > 1 {
+		return nil, errors.New("--hdp / --mtvhdp / --u3s は一緒に使えない")
+	}
 	switch {
-	case hdp && u3s:
-		return nil, errors.New("--hdp と --u3s は一緒に使えない")
 	case hdp:
 		o.kind = UT100B
+	case mtvhdpFlag:
+		o.kind = HDP
 	case u3s:
 		o.kind = U3S
 	}

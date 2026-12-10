@@ -146,34 +146,45 @@ func IndexFor(image []byte) (uint16, bool) {
 // Load はファームの無い UT100B（cold）を探して image を送り、warm として出直すのを待つ。
 // 出直した機器ファイルを返す。
 func Load(image []byte, index uint16, cold, warm usbfs.ID, timeout time.Duration) (string, error) {
+	path, _, err := LoadAny(image, index, cold, []usbfs.ID{warm}, timeout)
+	return path, err
+}
+
+// LoadAny はファームの無い ASV5211（cold）を探して image を送り、warms のいずれかとして出直すのを待つ。
+func LoadAny(image []byte, index uint16, cold usbfs.ID, warms []usbfs.ID, timeout time.Duration) (string, usbfs.ID, error) {
 	paths, err := usbfs.Find(cold)
 	if err != nil {
-		return "", err
+		return "", usbfs.ID{}, err
 	}
 	if len(paths) == 0 {
-		return "", fmt.Errorf("ファームの無い UT100B（%s）が見つからない", cold)
+		return "", usbfs.ID{}, fmt.Errorf("ファームの無い ASV5211（%s）が見つからない", cold)
 	}
-	before, _ := usbfs.Find(warm)
+	before := make(map[usbfs.ID][]string, len(warms))
+	for _, w := range warms {
+		before[w], _ = usbfs.Find(w)
+	}
 	dev, err := usbfs.Open(paths[0])
 	if err != nil {
-		return "", err
+		return "", usbfs.ID{}, err
 	}
 	err = Send(dev, image, index)
 	dev.Close()
 	if err != nil {
-		return "", err
+		return "", usbfs.ID{}, err
 	}
 	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
 		time.Sleep(100 * time.Millisecond)
-		now, _ := usbfs.Find(warm)
-		for _, p := range now {
-			if !contains(before, p) {
-				return p, nil
+		for _, w := range warms {
+			now, _ := usbfs.Find(w)
+			for _, p := range now {
+				if !contains(before[w], p) {
+					return p, w, nil
+				}
 			}
 		}
 	}
-	return "", fmt.Errorf("送ったが、%v 待っても %s として出てこない", timeout, warm)
+	return "", usbfs.ID{}, fmt.Errorf("送ったが、%v 待っても %v として出てこない", timeout, warms)
 }
 
 func contains(list []string, s string) bool {

@@ -18,6 +18,7 @@ import (
 
 	"github.com/waya0125/go-dtv/usbfs"
 	"github.com/waya0125/recfriio/internal/firmware"
+	"github.com/waya0125/recfriio/internal/mtvhdp"
 	"github.com/waya0125/recfriio/internal/ut100b"
 )
 
@@ -105,17 +106,20 @@ func load(args []string) error {
 	if !known {
 		return fmt.Errorf("知らないファーム。起動アドレスを --index で指定する（違うと抜き差しが要る）")
 	}
+	warms := []usbfs.ID{ut100b.WarmID, mtvhdp.WarmID}
 	if cold, _ := usbfs.Find(ut100b.ColdID); len(cold) == 0 {
-		if warm, _ := usbfs.Find(ut100b.WarmID); len(warm) > 0 {
-			fmt.Println("UT100B はもうファームが入った状態（3275:7020）。入れ直すには抜き差しする。")
-			return nil
+		for _, w := range warms {
+			if warm, _ := usbfs.Find(w); len(warm) > 0 {
+				fmt.Printf("もうファームが入った状態（%s）。入れ直すには抜き差しする。\n", w)
+				return nil
+			}
 		}
 	}
-	dev, err := firmware.Load(image, index, ut100b.ColdID, ut100b.WarmID, 5*time.Second)
+	dev, id, err := firmware.LoadAny(image, index, ut100b.ColdID, warms, 5*time.Second)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("送った。%s が 3275:7020 として出直した（起動アドレス %#04x）。\n", dev, index)
+	fmt.Printf("送った。%s が %s として出直した（起動アドレス %#04x）。\n", dev, id, index)
 	return nil
 }
 
