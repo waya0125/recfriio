@@ -25,6 +25,7 @@ C/C++ 版（Friio・HDUS・HDP などの古い機種を含む）は、タグ [`c
 - QRS-UT100B: 付属 CD の `Driver` フォルダーにあるローダー（`Quixun_AS11Loader.sys`）。  
   ここからファームを取り出します。  
   メーカーのサイトはなくなっていて、[製品ページ](http://web.archive.org/web/20100224054943/http://www.quixun.co.jp:80/product/qrs-ut100b.html)・[サポートページ](http://web.archive.org/web/20100212202729/http://www.quixun.co.jp:80/support/qrs-ut100b.html)が Wayback Machine に残っています。
+- MonsterTV HDP (V1): 電源投入ごとに ASV5211 向けファームの投入が必要です（詳しくは [docs/SK-MTVHDP.md](docs/SK-MTVHDP.md#2-準備)）。
 - MonsterTV U3S: ファームやメーカーのドライバーは不要です（[製品ページ](https://sknet-web.co.jp/product/mtvu3s/index.html)・[ダウンロード](https://sknet-web.co.jp/product/mtvu3s/download.html)）。
 - BS・CS を受けるときは、アンテナへの電源（U3S）
 
@@ -65,8 +66,8 @@ SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3275", ATTR{idPro
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="3275", ATTR{idProduct}=="9015", MODE="0660", GROUP="plugdev"
 ```
 
-UT100B は、電源が入るたびにファームを送る必要があります。  
-ファームの取り出し方は [docs/QRS-UT100B.md](docs/QRS-UT100B.md#2-準備) にあります。
+UT100B と MonsterTV HDP (V1) は、電源が入るたびにファームを送る必要があります。  
+ファームの取り出し方・送り込み方は [docs/QRS-UT100B.md](docs/QRS-UT100B.md#2-準備) および [docs/SK-MTVHDP.md](docs/SK-MTVHDP.md#2-準備) にあります。
 
 ## 使い方
 
@@ -78,7 +79,7 @@ bin/recfriio [オプション] チャンネル 秒 出力先
 
 | 引数 | 意味 |
 |---|---|
-| チャンネル | `13`〜`62`（UHF）、`C13`〜`C63`（CATV。`K13` とも書ける。UT100B だけ）、`BS01_0`〜`BS23_7`・`CS2`〜`CS24`（U3S だけ） |
+| チャンネル | `13`〜`62`（UHF）、`C13`〜`C63`（CATV。`K13` とも書ける。UT100B・MonsterTV HDP (V1) だけ）、`BS01_0`〜`BS23_7`・`CS2`〜`CS24`（U3S だけ） |
 | 秒 | 録る長さ。`-` なら止められる（SIGINT・SIGTERM）まで |
 | 出力先 | 書き出すファイル。`-` なら標準出力 |
 
@@ -86,6 +87,7 @@ bin/recfriio [オプション] チャンネル 秒 出力先
 bin/recfriio 21 30 out.ts                  # 地デジ。空いている機器で受ける
 bin/recfriio BS15_0 30 out.ts              # BS・CS は U3S で受ける
 bin/recfriio --hdp --b25 27 30 nhk.ts      # UT100B に決めて、内蔵の B-CAS でスクランブルを外す
+bin/recfriio --mtvhdp --b25 19 30 out.ts   # MonsterTV HDP (V1) に決めて、内蔵の B-CAS でスクランブルを外す
 bin/recfriio --b25 27 - -                  # 標準出力に流し続ける（Mirakurun などから）
 ```
 
@@ -95,16 +97,16 @@ bin/recfriio --b25 27 - -                  # 標準出力に流し続ける（Mi
 
 1. `--hdp`・`--mtvhdp`・`--u3s`（`--mtvu3s` とも書ける）
 2. `--device` で渡した機器の USB ID
-3. チャンネル（BS・CS は U3S だけ、CATV は UT100B だけ）
+3. チャンネル（BS・CS は U3S だけ、CATV は UT100B・MonsterTV HDP (V1) だけ）
 
-どれでも決まらなければ、受けられる機種のうち、ほかのプロセスが使っていないものを UT100B → U3S の順に開きます。
+どれでも決まらなければ、受けられる機種のうち、ほかのプロセスが使っていないものを UT100B → MonsterTV HDP (V1) → U3S の順に開きます。
 
 ### オプション
 
 | オプション | 意味 |
 |---|---|
-| `--hdp` / `--u3s`（`--mtvu3s`） | 機種を UT100B / U3S に決める（`recut100b`・`recmtvu3s` には無い） |
-| `--b25` | 録画に使う UT100B または U3S の内蔵 B-CAS スロットでスクランブルを外す |
+| `--hdp` / `--mtvhdp` / `--u3s`（`--mtvu3s`） | 機種を UT100B / MonsterTV HDP (V1) / U3S に決める（`recut100b`・`recmtvu3s` には無い） |
+| `--b25` | 録画に使う UT100B・MonsterTV HDP (V1)・U3S の内蔵 B-CAS スロットでスクランブルを外す |
 | `--pcsc` | `--b25` で外付けのカードリーダーを使う（`--b25` も付いたことになる。pcscd の窓口は `PCSCLITE_CSOCK_NAME` で変えられる） |
 | `--stats` | 終わりに TS のヘッダーを数えた結果（同期・TEI・連続カウンター・PID・PAT の TSID）を書く |
 | `--round N` | MULTI2 の段数（既定 4） |
@@ -113,7 +115,7 @@ bin/recfriio --b25 27 - -                  # 標準出力に流し続ける（Mi
 | `--device PATH` | 使う機器（`/dev/bus/usb/BBB/DDD`）。既定は空いているもの |
 | `--raw FILE` | B25 を通す前の TS も書き出す（照合用） |
 | `--card-log FILE` | B-CAS カードとのやり取りを書き出す（照合用。鍵が入るので人に渡さない） |
-| `--firmware FILE` | （UT100B だけ）ファームの無い UT100B しか無ければ、これを送ってから使う |
+| `--firmware FILE` | （UT100B・MonsterTV HDP (V1) だけ）ファームの無い `1738:5211` しか無ければ、これを送ってから使う |
 | `--no-settle` | （U3S だけ）受け始めの、復調部が落ち着く前のパケットも捨てずに書き出す |
 | `--no-descramble` | （U3S だけ）USB 転送の暗号を外さずに書き出す（照合用） |
 | `--tsid 0x4092` | （U3S だけ）BS・CS で選ぶ TS を TSID で直接渡す。`BSnn_s` の `s` より優先 |
@@ -163,17 +165,18 @@ U3S だけで地デジ・BS・CS を全部受ける場合は、`types` を 1 つ
 - `channels.yml` のチャンネルは、`recfriio` の引数と同じ形（`21`、`BS15_0`、`CS2`）で書きます。
 - 内蔵カードの初期化に失敗すると、スクランブルを外さずに流し続けます（終了コード 1、標準エラーに `disable b25 decoding.`）。映像が出ないときは Mirakurun のログを見てください。
 - U3S の内蔵スロットは、ECM の APDU が 124 バイトを超えるとエラーで止まります。その場合は `--b25` を `--pcsc`（外付けのカードリーダー）に替えてください。
-- コマンド単体での内蔵カードの録画は確かめてあります（[docs/SK-MTVU3S.md](docs/SK-MTVU3S.md#4-動作確認の記録)）。この設定で Mirakurun から使うところは、まだ実機で確かめていません。
+- `MonsterTV HDP (V1)` を Mirakurun から使う設定例と、Mirakurun 4.3.0 Docker での 30 分連続録画・同時録画の検証結果は [docs/SK-MTVHDP.md](docs/SK-MTVHDP.md#4-動作確認の記録) にあります。
+- コマンド単体での内蔵カードの録画は確かめてあります（[docs/SK-MTVU3S.md](docs/SK-MTVU3S.md#4-動作確認の記録)）。U3S をこの設定で Mirakurun から使うところは、まだ実機で確かめていません。
 
 ## 注意事項
 
-- UT100B は電源が入るたびにファームを送る必要があります。
+- UT100B と MonsterTV HDP (V1) は電源が入るたびにファームを送る必要があります。
 - `--card-log` の記録には鍵が入ります。人に渡さないでください。
 - 機種ごとの注意は各機種の docs にあります。
 
 ## C/C++ 版の recfriio との違い
 
-- 対象は QRS-UT100B と MonsterTV U3S だけです。`--hdus` など、ほかの機種は使えません。
+- 対象は QRS-UT100B、MonsterTV HDP (V1)、MonsterTV U3S だけです。`--hdus` など、ほかの機種は使えません。
 - `--udp`・`--http`・`--sid`・`--lnb`・`--lockfile` はありません。
 - B25 の処理は arib25 をそのまま移しましたが、失敗したときの扱いを 2 つ変えています（`internal/b25/b25.go` の頭）。
 - U3S の衛星で、TMCC の一覧に無い TS を頼むとエラーで止まります。C/C++ 版は黙って別の TS を出していました。
@@ -192,6 +195,7 @@ B25・MULTI2・カードとの通信は、arib25 の出力や、作り物のカ�
 ## 資料
 
 - [docs/QRS-UT100B.md](docs/QRS-UT100B.md): UT100B の使い方、確かめた結果、中身（ASV5211・ASIE5606・復調部・チューナー）を調べた結果
+- [docs/SK-MTVHDP.md](docs/SK-MTVHDP.md): MonsterTV HDP (V1) の使い方、確かめた結果、中身（57.143 MHz IF PLL・復調部・UT100B との違い）
 - [docs/SK-MTVU3S.md](docs/SK-MTVU3S.md): U3S の使い方、確かめた結果、中身と制御の手順
 - [docs/modernization_design.md](docs/modernization_design.md): 書き直しの設計と、その後に分かったこと
 - `docs/reference/`: 照合に使う記録（C++ 版が UT100B で送った制御転送など）
@@ -213,5 +217,6 @@ B25・MULTI2・カードとの通信は、arib25 の出力や、作り物のカ�
 
 - 初期化・選局の手順と値: recfriio（FUKAUMI Naoki、2 条項 BSD）と、その HDP・UT100B の対応（tslroom、stz2012）
 - B25・MULTI2・B-CAS の命令: arib25（茂木 和洋）の移植
+- MonsterTV HDP (V1) の部分（`internal/mtvhdp`）: waya0125（MIT）
 - MonsterTV U3S の部分（`internal/em28178`・`tc90522`・`fc0013`・`qm1d1c0042`・`mtvu3s`・`i2c`・`tscheck`）: waya0125（MIT。移植元の recfriio の U3S の部分も MIT）。U3S 内蔵 B-CAS カード処理（`internal/mtvu3s/card.go` ほか PR #2 のファイル）は n2naokun（MIT）
 - それ以外（`tools/`・`firmware/`・`docs/` を含む）: waya0125（MIT）
